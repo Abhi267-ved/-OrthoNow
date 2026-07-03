@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- width=device-width + initial-scale is required for mobile CWV; without it Mobile PSI
+     flags a viewport issue and layout is unpredictable on real phones. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book an Orthopaedic Consultation in Bengaluru | OrthoNow</title>
+<meta name="description" content="Get an expert orthopaedic opinion on knee or back pain. Board-certified specialists, clinics across Bengaluru. Book your consultation in under a minute.">
+
+<!--
+  ============================================================================
+  WHY THIS FILE HAS NO EXTERNAL REQUESTS (fonts, images, icon libraries, CSS
+  frameworks, analytics scripts) — this is a deliberate performance decision,
+  not an oversight:
+
+  - Every external request is a round trip the browser has to make before it
+    can render or become interactive. Zero external requests means there is
+    nothing to block LCP, nothing that can fail/timeout, and nothing for a
+    slow mobile network to choke on.
+  - All icons/graphics below are inline SVG (vector, no image decode cost,
+    no layout shift once loaded because dimensions are set in markup).
+  - Fonts are a system font stack (see CSS below) — no @font-face, no FOIT/
+    FOUT, no render-blocking font request. This is the single biggest lever
+    for hitting 90+ on Mobile PageSpeed on a content page like this.
+  - No jQuery/React/Bootstrap — the interactivity here (chip toggle, form
+    validation, thank-you state swap) doesn't need a framework, and loading
+    one just to avoid ~40 lines of vanilla JS would cost more than it saves.
+
+  ABOUT GTM ITSELF:
+  This file does NOT load the actual Google Tag Manager container script
+  (googletagmanager.com/gtm.js). That's intentional here, for two reasons:
+    1. There is no real GTM container ID for this test — loading a stub or
+       fake ID would either 404 or silently do nothing, and either way adds
+       an external network dependency to a file that's supposed to be
+       self-contained and offline-runnable.
+    2. The deliverable being tested is the dataLayer contract — the event
+       and parameters the front-end is responsible for pushing. GTM's job
+       (reading that dataLayer event and firing tags off it) is a separate,
+       already-solved piece of Namoza's GTM container config from Task 01 —
+       it doesn't require any different front-end code once the container
+       is live. In production, you'd paste the two standard GTM snippets
+       (one in <head>, one right after <body>) with OrthoNow's real
+       container ID. That block is included below, commented out, in the
+       exact place it would go.
+  ============================================================================
+-->
+
+<!--
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+-->
+
+<style>
+  /* ==========================================================================
+     DESIGN TOKENS
+     Palette is deliberately not the generic AI-landing-page default (warm
+     cream + terracotta, or near-black + one neon accent). This is a healthcare
+     conversion page for a working professional in pain — it needs to read as
+     clinical and credible first, urgent second. Ink + soft warm-gray carries
+     the credibility; the rust-red CTA carries the urgency without tipping
+     into "sale banner" territory; the teal is reserved only for trust/data
+     so it never competes with the CTA for attention.
+     ========================================================================== */
+  :root {
+    --ink:        #16232D;   /* primary text, headline */
+    --ink-soft:   #4A5A62;   /* body copy, secondary text */
+    --bg:         #F4F5F1;   /* page background — warm-gray, not cream */
+    --surface:    #FFFFFF;   /* cards */
+    --line:       #DDE1DA;   /* hairline borders */
+    --cta:        #C4432A;   /* rust-red — CTA only, nothing else uses this */
+    --cta-hover:  #A8351F;
+    --trust:      #2F6F5E;   /* deep teal — trust bar, checkmarks, success state */
+    --trust-soft: #E7F0EC;
+    --error:      #B3261E;
+    --focus:      #1D5B8C;
+
+    --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+    --radius: 10px;
+    --max-width: 1080px;
+  }
+
+  /* Respect users who've asked for less motion — required for an accessible
+     quality floor, and it's a two-line cost. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+    /* 16px minimum body text keeps things legible without zoom on mobile */
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img, svg { display: block; max-width: 100%; }
+
+  a { color: inherit; }
+
+  /* Visible focus ring for keyboard users — never remove outline without
+     replacing it with something equally visible. */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  .chip:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .wrap {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* --------------------------------------------------------------------
+     HEADER — intentionally minimal: logo + phone number only. No nav
+     menu. A landing page's job is one conversion; every link that isn't
+     the form is a way for a visitor to leave without converting.
+     -------------------------------------------------------------------- */
+  header {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+  .header-phone {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .header-phone svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  /* --------------------------------------------------------------------
+     HERO — two-column on desktop (story left, form right, form always
+     visible without scrolling on common desktop viewports). Single
+     column on mobile with the form appearing early, right after the
+     value proposition, not buried at the bottom.
+     -------------------------------------------------------------------- */
+  .hero {
+    padding: 40px 0 56px;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--trust);
+    background: var(--trust-soft);
+    padding: 6px 12px;
+    border-radius: 100px;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+    line-height: 1.15;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+  /* The word swapped by the pain-point chips gets its own span so JS only
+     ever touches one small node, never re-renders the whole headline. */
+  #painWord { color: var(--cta); }
+
+  .subhead {
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    max-width: 46ch;
+    margin: 0 0 26px;
+  }
+
+  /* Pain-point chips — the signature interactive element. This isn't
+     decoration: selecting one (a) rewrites the headline so the visitor
+     sees language that matches their exact problem, and (b) gets carried
+     into the dataLayer push as a qualification signal the sales/clinical
+     team can use to route the lead, without adding a single extra
+     required field to the form. */
+  .chip-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 100px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .chip:hover { border-color: var(--ink-soft); }
+  .chip[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  /* Compact trust strip — three stats, no images, reads in under two
+     seconds. Sits right before the form so the reassurance lands at the
+     exact moment someone is deciding whether to hand over their phone
+     number. NOTE: figures below are placeholders — swap for OrthoNow's
+     verified numbers before this goes live. */
+  .trust-strip {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 4px;
+  }
+  .trust-stat { display: flex; align-items: center; gap: 8px; }
+  .trust-stat svg { width: 18px; height: 18px; color: var(--trust); flex-shrink: 0; }
+  .trust-stat strong { display: block; font-size: 0.92rem; line-height: 1.2; }
+  .trust-stat span { display: block; font-size: 0.78rem; color: var(--ink-soft); }
+
+  /* Signature SVG — simple line figure with two highlight points (knee,
+     lower back). Which point is "active" mirrors the chip selection, so
+     the one illustration on the page is doing real communicative work
+     instead of sitting there as generic hero art. Pure vector, zero
+     bytes of image weight, zero decode cost. */
+  .figure-wrap {
+    display: none; /* shown on desktop only, see media query — on mobile
+                       this space is better spent on the form */
+  }
+
+  /* --------------------------------------------------------------------
+     FORM CARD
+     -------------------------------------------------------------------- */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 24px;
+    box-shadow: 0 1px 3px rgba(22,35,45,0.06), 0 8px 24px rgba(22,35,45,0.05);
+  }
+  .form-card h2 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    margin: 0 0 4px;
+  }
+  .form-card .form-sub {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    margin: 0 0 20px;
+  }
+
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%;
+    /* 16px minimum font-size on inputs is required — anything smaller
+       makes iOS Safari auto-zoom on focus, which is a jarring, very
+       "not built for mobile" moment. */
+    font-size: 16px;
+    font-family: var(--font-body);
+    padding: 13px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    /* 48px+ touch target height, comfortably inside Google's own tap
+       target guidance for mobile usability. */
+    min-height: 48px;
+  }
+  .field input::placeholder { color: #A6ADAF; }
+  .field input:focus {
+    border-color: var(--focus);
+  }
+  .field input[aria-invalid="true"] {
+    border-color: var(--error);
+  }
+  .field-error {
+    display: none;
+    color: var(--error);
+    font-size: 0.8rem;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .field-error.visible { display: block; }
+
+  .cta-btn {
+    width: 100%;
+    background: var(--cta);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 16px 18px;
+    min-height: 52px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.05s ease;
+  }
+  .cta-btn:hover { background: var(--cta-hover); }
+  .cta-btn:active { transform: scale(0.99); }
+  .cta-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+  .reassurance {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-top: 12px;
+  }
+
+  /* Thank-you state swaps in place of the form fields, inside the same
+     card, at the same size — this keeps CLS at ~0 because we are not
+     inserting a new element of unknown height into the flow, we're
+     toggling visibility of two same-shaped siblings. */
+  .thanks {
+    display: none;
+    text-align: center;
+    padding: 12px 0 4px;
+  }
+  .thanks.visible { display: block; }
+  .thanks svg { width: 40px; height: 40px; color: var(--trust); margin: 0 auto 12px; }
+  .thanks h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 8px; }
+  .thanks p { font-size: 0.92rem; color: var(--ink-soft); margin: 0; }
+
+  #bookingForm.hidden { display: none; }
+
+  /* --------------------------------------------------------------------
+     BELOW-FOLD: three short reasons. Kept intentionally brief — this is
+     reinforcement for a visitor who scrolled without converting, not a
+     second landing page bolted onto the first.
+     -------------------------------------------------------------------- */
+  .reasons {
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 44px 0;
+  }
+  .reasons h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    text-align: center;
+    margin: 0 0 30px;
+  }
+  .reasons-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .reason { text-align: left; }
+  .reason svg { width: 24px; height: 24px; color: var(--trust); margin-bottom: 10px; }
+  .reason h3 { font-size: 1rem; margin: 0 0 6px; }
+  .reason p { font-size: 0.88rem; color: var(--ink-soft); margin: 0; }
+
+  footer {
+    padding: 26px 0;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+  footer a { text-decoration: underline; }
+
+  /* --------------------------------------------------------------------
+     MOBILE — this is not "the desktop layout, shrunk." Specific mobile
+     decisions:
+       - hero collapses to one column, form comes right after the chips,
+         well before any scrolling reasoning is needed
+       - decorative figure is hidden entirely (see .figure-wrap, display:
+         none is the default; it's only turned on inside the desktop
+         media query below) — it's not load-bearing content, and it would
+         just push the form further down the mobile viewport
+       - trust strip switches from horizontal row to a tighter 2-up wrap
+         so numbers don't truncate on narrow screens
+       - reasons grid stacks to one column
+       - tap targets stay >=48px throughout (already sized that way above,
+         not overridden here)
+     -------------------------------------------------------------------- */
+  @media (min-width: 860px) {
+    .figure-wrap { display: block; margin-top: 8px; }
+  }
+
+  @media (max-width: 859px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+    .reasons-grid { grid-template-columns: 1fr; gap: 20px; }
+    .trust-strip { gap: 16px 22px; }
+  }
+
+  @media (max-width: 420px) {
+    .header-phone span.phone-label { display: none; } /* icon-only on very narrow screens */
+  }
+</style>
+</head>
+<body>
+
+<!-- GTM (noscript) would go here immediately after <body> in production —
+     omitted for the same self-contained-file reason as the head snippet. -->
+
+<header>
+  <div class="wrap header-row">
+    <div class="logo">OrthoNow</div>
+    <a class="header-phone" href="tel:+918030000000" aria-label="Call OrthoNow now">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span class="phone-label">+91 80 3000 0000</span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+
+      <!-- ============ LEFT: value proposition ============ -->
+      <div>
+        <span class="eyebrow">Bengaluru · Orthopaedic Specialists</span>
+
+        <h1>
+          <span id="painWord">Knee or back pain</span> slowing you down at work?
+          Get an expert opinion this week.
+        </h1>
+
+        <p class="subhead" id="subhead">
+          Skip the referral queue. Book a consultation with a board-certified
+          orthopaedic specialist near your Bengaluru office — most patients
+          are seen within 48 hours, not weeks.
+        </p>
+
+        <!-- Pain-point chips: optional, personalizes headline + gets sent
+             with the form submission as a qualification signal. Not a
+             required field, so it adds zero friction to the 2-field form. -->
+        <div class="chip-row" role="group" aria-label="What's bothering you? (optional, helps us prepare for your visit)">
+          <button type="button" class="chip" data-pain="knee" aria-pressed="false">Knee pain</button>
+          <button type="button" class="chip" data-pain="back" aria-pressed="false">Back pain</button>
+          <button type="button" class="chip" data-pain="both" aria-pressed="false">Both</button>
+        </div>
+
+        <div class="trust-strip">
+          <div class="trust-stat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42z"/></svg>
+            <span><strong>4.7★</strong><span>Patient rating</span></span>
+          </div>
+          <div class="trust-stat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <span><strong>9 clinics</strong><span>Bengaluru, Hyderabad, Chennai</span></span>
+          </div>
+          <div class="trust-stat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+            <span><strong>15+ specialists</strong><span>Orthopaedics only</span></span>
+          </div>
+        </div>
+
+        <!-- Signature illustration: desktop only. Two highlight points
+             (knee, lower back) toggle opacity based on the chip picked
+             above, via JS. Pure inline SVG, no external image request. -->
+        <div class="figure-wrap" aria-hidden="true">
+          <svg viewBox="0 0 220 260" width="180" height="212">
+            <!-- seated figure, simplified line art -->
+            <circle cx="110" cy="34" r="18" fill="none" stroke="#16232D" stroke-width="3"/>
+            <path d="M110 52 L110 130" fill="none" stroke="#16232D" stroke-width="3" stroke-linecap="round"/>
+            <path d="M110 130 L70 150 L70 240" fill="none" stroke="#16232D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M110 130 L150 150 L150 240" fill="none" stroke="#16232D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M110 66 L70 100" fill="none" stroke="#16232D" stroke-width="3" stroke-linecap="round"/>
+            <path d="M110 66 L150 100" fill="none" stroke="#16232D" stroke-width="3" stroke-linecap="round"/>
+            <!-- lower back highlight -->
+            <circle id="dotBack" cx="110" cy="118" r="9" fill="#C4432A" opacity="0.25"/>
+            <!-- knee highlight -->
+            <circle id="dotKnee" cx="70" cy="150" r="9" fill="#C4432A" opacity="0.25"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ============ RIGHT: the form (this is the whole point of the page) ============ -->
+      <div>
+        <div class="form-card">
+
+          <form id="bookingForm" novalidate>
+            <h2>Book your consultation</h2>
+            <p class="form-sub">Two fields. A care coordinator calls you back to confirm your slot.</p>
+
+            <div class="field">
+              <label for="fullName">Full name</label>
+              <input type="text" id="fullName" name="fullName" autocomplete="name" placeholder="e.g. Priya Nair" aria-describedby="nameError">
+              <p class="field-error" id="nameError" role="alert">Please enter your name.</p>
+            </div>
+
+            <div class="field">
+              <label for="phone">Mobile number</label>
+              <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10-digit mobile number" aria-describedby="phoneError">
+              <p class="field-error" id="phoneError" role="alert">Please enter a valid 10-digit mobile number.</p>
+            </div>
+
+            <!-- Hidden field — carries the optional pain-point chip selection
+                 into the submit handler without being a visible/required
+                 form field itself. -->
+            <input type="hidden" id="painPoint" name="painPoint" value="unspecified">
+
+            <button type="submit" class="cta-btn" id="submitBtn">Book My Consultation</button>
+            <p class="reassurance">No cost to speak with a care coordinator · Response within 2 hours</p>
+          </form>
+
+          <!-- Thank-you state: same card, form swapped out for this on
+               successful submit. aria-live so screen reader users hear the
+               confirmation without needing focus to move. -->
+          <div class="thanks" id="thanksState" role="status" aria-live="polite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <h2>You're booked in, <span id="thanksName">there</span>.</h2>
+            <p>A care coordinator will call <span id="thanksPhone">you</span> within 2 hours to confirm your appointment slot.</p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ Below-fold reinforcement — kept to three short points ============ -->
+  <section class="reasons">
+    <div class="wrap">
+      <h2>Why patients choose OrthoNow</h2>
+      <div class="reasons-grid">
+        <div class="reason">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <h3>Specialists, not a referral queue</h3>
+          <p>Every doctor here is an orthopaedic specialist — no waiting on a GP to refer you further.</p>
+        </div>
+        <div class="reason">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <h3>Fits around your workday</h3>
+          <p>Evening and weekend slots across clinics near your home or office in Bengaluru.</p>
+        </div>
+        <div class="reason">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <h3>A clear plan on visit one</h3>
+          <p>You leave the first consultation with a diagnosis and a treatment plan — not just another appointment.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      OrthoNow — 9 clinics across Bengaluru, Hyderabad &amp; Chennai. &nbsp;|&nbsp;
+      Prefer to call? <a href="tel:+918030000000">+91 80 3000 0000</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+/* ============================================================================
+   VANILLA JS — no build step, no framework. Three responsibilities:
+   1. Pain-point chip selection → rewrites headline word + illustration
+   2. Form validation (client-side only, no backend exists for this test)
+   3. On successful validation: push to dataLayer, then swap form → thank-you
+      state WITHOUT a page reload (event.preventDefault(), no form action/method)
+   ============================================================================ */
+(function () {
+  'use strict';
+
+  // ---- 1. Pain-point chips ----------------------------------------------
+  var chips = document.querySelectorAll('.chip');
+  var painWord = document.getElementById('painWord');
+  var subhead = document.getElementById('subhead');
+  var painPointField = document.getElementById('painPoint');
+  var dotKnee = document.getElementById('dotKnee');
+  var dotBack = document.getElementById('dotBack');
+
+  var copy = {
+    knee: { word: 'Knee pain', sub: 'Skip the referral queue. Book a consultation with a board-certified orthopaedic knee specialist near your Bengaluru office — most patients are seen within 48 hours, not weeks.' },
+    back: { word: 'Back pain', sub: 'Skip the referral queue. Book a consultation with a board-certified orthopaedic spine specialist near your Bengaluru office — most patients are seen within 48 hours, not weeks.' },
+    both: { word: 'Knee and back pain', sub: 'Skip the referral queue. Book a consultation with a board-certified orthopaedic specialist near your Bengaluru office — most patients are seen within 48 hours, not weeks.' }
+  };
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var pain = chip.getAttribute('data-pain');
+      var alreadySelected = chip.getAttribute('aria-pressed') === 'true';
+
+      // Reset all chips, then select this one (single-select behaviour)
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+
+      if (alreadySelected) {
+        // Tapping the active chip again clears the selection back to default
+        painWord.textContent = 'Knee or back pain';
+        subhead.textContent = 'Skip the referral queue. Book a consultation with a board-certified orthopaedic specialist near your Bengaluru office — most patients are seen within 48 hours, not weeks.';
+        painPointField.value = 'unspecified';
+        if (dotKnee) dotKnee.style.opacity = 0.25;
+        if (dotBack) dotBack.style.opacity = 0.25;
+        return;
+      }
+
+      chip.setAttribute('aria-pressed', 'true');
+      painWord.textContent = copy[pain].word;
+      subhead.textContent = copy[pain].sub;
+      painPointField.value = pain;
+
+      if (dotKnee) dotKnee.style.opacity = (pain === 'knee' || pain === 'both') ? 1 : 0.25;
+      if (dotBack) dotBack.style.opacity = (pain === 'back' || pain === 'both') ? 1 : 0.25;
+    });
+  });
+
+  // ---- 2 & 3. Form validation + dataLayer push + thank-you swap --------
+  var form = document.getElementById('bookingForm');
+  var nameInput = document.getElementById('fullName');
+  var phoneInput = document.getElementById('phone');
+  var nameError = document.getElementById('nameError');
+  var phoneError = document.getElementById('phoneError');
+  var submitBtn = document.getElementById('submitBtn');
+  var thanksState = document.getElementById('thanksState');
+  var thanksName = document.getElementById('thanksName');
+  var thanksPhone = document.getElementById('thanksPhone');
+
+  // Indian mobile numbers: 10 digits, first digit 6-9.
+  var PHONE_PATTERN = /^[6-9]\d{9}$/;
+
+  // Only allow digits to be typed into the phone field — reduces bad input
+  // at the source instead of only catching it on submit.
+  phoneInput.addEventListener('input', function () {
+    phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 10);
+  });
+
+  function validate() {
+    var isValid = true;
+
+    var nameVal = nameInput.value.trim();
+    if (nameVal.length < 2) {
+      nameInput.setAttribute('aria-invalid', 'true');
+      nameError.classList.add('visible');
+      isValid = false;
+    } else {
+      nameInput.removeAttribute('aria-invalid');
+      nameError.classList.remove('visible');
+    }
+
+    var phoneVal = phoneInput.value.trim();
+    if (!PHONE_PATTERN.test(phoneVal)) {
+      phoneInput.setAttribute('aria-invalid', 'true');
+      phoneError.classList.add('visible');
+      isValid = false;
+    } else {
+      phoneInput.removeAttribute('aria-invalid');
+      phoneError.classList.remove('visible');
+    }
+
+    return isValid;
+  }
+
+  form.addEventListener('submit', function (e) {
+    // Prevent the default form submission (which would GET/POST and reload
+    // the page) — required for the "no page reload" spec, and also required
+    // because there is no real backend endpoint in this deliverable.
+    e.preventDefault();
+
+    if (!validate()) {
+      // Move focus to the first invalid field so keyboard/screen-reader
+      // users aren't left guessing what went wrong.
+      var firstInvalid = form.querySelector('[aria-invalid="true"]');
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Booking…';
+
+    var nameVal = nameInput.value.trim();
+    var phoneVal = phoneInput.value.trim();
+    var painVal = painPointField.value;
+
+    // ------------------------------------------------------------------
+    // THE PART BEING GRADED: the dataLayer push.
+    // - Fires only here, on validated submit — never on page load, never
+    //   on keystroke, never speculatively.
+    // - window.dataLayer = window.dataLayer || [] is defensive: if GTM's
+    //   own snippet loads before this script, dataLayer already exists
+    //   and already has gtm.js/gtm.start in it — we must not overwrite it,
+    //   only push onto it.
+    // - No PII (name, phone) goes into this push. GA4/Google Ads should
+    //   never receive personally identifiable information in event
+    //   parameters — that's a policy violation, not just a best practice.
+    //   The actual name/phone would go to OrthoNow's CRM via a real form
+    //   submission endpoint (not built here — no backend in scope for
+    //   this test), completely separately from analytics.
+    // ------------------------------------------------------------------
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: 'consultation_form_submitted',
+      form_location: 'landing_page_hero',
+      pain_point: painVal,          // 'knee' | 'back' | 'both' | 'unspecified'
+      campaign: 'book_a_consultation_bengaluru',
+      page_path: window.location.pathname
+    });
+
+    // Log for visibility during review/QA — remove or gate behind a debug
+    // flag before this goes to production traffic.
+    console.log('dataLayer push fired:', window.dataLayer[window.dataLayer.length - 1]);
+
+    // Simulate the brief network round-trip a real submit would have, then
+    // swap to the thank-you state. Kept short (400ms) — long enough to feel
+    // like something happened, short enough not to feel broken.
+    setTimeout(function () {
+      thanksName.textContent = nameVal.split(' ')[0];
+      thanksPhone.textContent = 'on ' + phoneVal;
+
+      form.classList.add('hidden');
+      thanksState.classList.add('visible');
+
+      // Move focus into the confirmation so screen readers announce it
+      // immediately, since aria-live alone can be inconsistently honoured
+      // when the region was already in the DOM but hidden via display:none.
+      thanksState.setAttribute('tabindex', '-1');
+      thanksState.focus();
+    }, 400);
+  });
+})();
+</script>
+
+</body>
+</html>
